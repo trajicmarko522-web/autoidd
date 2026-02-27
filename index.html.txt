@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AUTOID Vehicle</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+</head>
+<body>
+<h1>AUTOID Vehicle Profile</h1>
+
+<div id="vehicle"></div>
+
+<h3>Predloži update</h3>
+<input type="number" id="km" placeholder="Nova kilometraža">
+<input type="date" id="service">
+<button onclick="sendProposal()">Pošalji</button>
+
+<script>
+const supabase = supabase.createClient(
+  "https://pocstglphfwhkmdkhmdg.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBvY3N0Z2xwaGZ3aGttZGtobWRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIyMjU2NTYsImV4cCI6MjA4NzgwMTY1Nn0.nVtebZ4VMknuBEkjyzq-pQRQ1tSbeGzF_wLs-duySP0"
+);
+
+async function loadVehicle() {
+  const { data } = await supabase
+    .from('vehicles')
+    .select('*')
+    .eq('auto_id', '09F3-1A7D')
+    .single();
+
+  document.getElementById("vehicle").innerHTML = `
+    <p>Brand: ${data.brand}</p>
+    <p>Model: ${data.model}</p>
+    <p>Year: ${data.year}</p>
+    <p>Mileage: ${data.mileage}</p>
+    <p>Last Service: ${data.last_service}</p>
+  `;
+}
+
+async function sendProposal() {
+  const km = document.getElementById("km").value;
+  const service = document.getElementById("service").value;
+
+  await supabase.from('proposals').insert([
+    { auto_id: '09F3-1A7D', proposed_mileage: km, proposed_service: service }
+  ]);
+
+  alert("Predlog poslat!");
+}
+
+loadVehicle();
+</script>
+</body>
+</html>
